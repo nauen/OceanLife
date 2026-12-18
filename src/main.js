@@ -5,6 +5,7 @@ import { addReefDetail } from './reef-material.js';
 import { DAY_SECONDS, MAX_POPULATION, makeLife, growth, stage, feed, kill, tickLife, canBreed, reproduce, tickEgg } from './lifecycle.js';
 import { createFish, animateFish } from './fish.js';
 import { schoolHeading, nearestPrey, desiredHeading, steerTowards } from './ecology.js';
+import { currentAt, advect } from './currents.js';
 
 const app=document.querySelector('#app');
 app.innerHTML=`<div id="hud"><h1>EARTH: OCEAN LIFE</h1><div id="subtitle">THE LIVING REEF · PROTOTYPE</div><div id="stats"><div id="species">SPECIES · REEF FISH</div><div>ENERGY <span id="energyText">100%</span></div><div class="meter"><div id="energyBar" class="fill"></div></div><div>HUNGER <span id="hungerText">0%</span></div><div class="meter"><div id="hungerBar" class="fill"></div></div><div id="age">AGE · 0 DAYS</div><div id="population">WILDLIFE · 0</div><div id="events"></div><div id="lifeStatus"></div></div></div><div id="notice">SUNLIT REEF<br><span id="depth">DEPTH 8.0 M</span><br><span id="time">DAY 1 · 08:00</span></div><div id="crosshair"></div><div id="info">W/S SWIM · A/D TURN · ↑/↓ DEPTH · SHIFT BURST<br>DRAG TO ORBIT · SCROLL TO ZOOM · SPACE PAUSE · R RESTART<br>FEED ON PLANKTON · E: SPAWN WITH A MATE · AVOID PREDATORS</div><div id="start"><div class="panel"><div style="letter-spacing:.4em;font-size:12px;color:#a6e9e9">BECOME PART OF THE OCEAN</div><h2>EARTH: OCEAN LIFE</h2><p>A living underwater world. Swim as a small reef fish, feed among coral gardens, and survive alongside schooling fish and hunting predators.</p><button id="begin">ENTER THE OCEAN</button><div id="hint">Procedural world · No external art assets · Desktop controls</div></div></div>`;
@@ -90,6 +91,7 @@ function update(dt){
     player.position.x+=Math.sin(player.heading)*speed*dt;
     player.position.z-=Math.cos(player.heading)*speed*dt;
     player.position.y+=((keys.has('ArrowUp')?1:0)-(keys.has('ArrowDown')?1:0))*dt*4.5;
+    advect(player.position,dt,elapsed,0.65);
     player.position.x=THREE.MathUtils.clamp(player.position.x,-158,158);
     player.position.z=THREE.MathUtils.clamp(player.position.z,-158,158);
     player.position.y=THREE.MathUtils.clamp(player.position.y,floorHeight(player.position.x,player.position.z)+1.3,-1.2);
@@ -108,8 +110,10 @@ function update(dt){
     player.mesh.position.y=Math.max(floorHeight(player.pos.x,player.pos.z)+.4,player.mesh.position.y-dt*.3);
   }
   for(const p of plankton){
+    advect(p.pos,dt,elapsed,1);
     p.pos.x+=Math.sin(elapsed*.2+p.phase)*dt*.12;
     p.pos.z+=Math.cos(elapsed*.13+p.phase)*dt*.10;
+    if(Math.abs(p.pos.x)>78||Math.abs(p.pos.z)>78){p.pos.x=THREE.MathUtils.clamp(p.pos.x,-78,78);p.pos.z=THREE.MathUtils.clamp(p.pos.z,-78,78);}
     p.mesh.position.copy(p.pos);p.mesh.position.y+=Math.sin(elapsed*1.5+p.phase)*.18;
   }
   spawnCredit+=dt*4;
@@ -132,6 +136,7 @@ function update(dt){
     const hunting=f.predator&&(chasePlayer||prey);
     const v=f.speed*(hunting?1.7:1)*(.55+.45*growth(f.life));
     f.pos.x+=Math.sin(f.heading)*v*dt;f.pos.z-=Math.cos(f.heading)*v*dt;
+    advect(f.pos,dt,elapsed,f.predator?0.45:0.8);
     f.pos.y+=target?THREE.MathUtils.clamp(target.y-f.pos.y,-v*.6,v*.6)*dt:Math.sin(elapsed*.6+f.phase)*dt*.16;
     f.pos.y=THREE.MathUtils.clamp(f.pos.y,floorHeight(f.pos.x,f.pos.z)+1.5,-2);
     f.mesh.position.copy(f.pos);f.mesh.rotation.y=-f.heading;
@@ -157,7 +162,7 @@ function update(dt){
   }
   for(let i=eggs.length-1;i>=0;i--){
     const egg=eggs[i];
-    egg.pos.x+=dt*.10;egg.pos.y=Math.max(floorHeight(egg.pos.x,egg.pos.z)+.5,egg.pos.y-dt*.04);egg.mesh.position.copy(egg.pos);
+    advect(egg.pos,dt,elapsed,1.1);egg.pos.y=Math.max(floorHeight(egg.pos.x,egg.pos.z)+.5,egg.pos.y-dt*.04);egg.mesh.position.copy(egg.pos);
     if(tickEgg(egg,dt)){
       scene.remove(egg.mesh);eggs.splice(i,1);
       spawnFish(egg.predator,egg.pos,makeLife({predator:egg.predator,sex:egg.sex,energy:82}));events.births++;
@@ -165,7 +170,7 @@ function update(dt){
   }
   const dayPhase=(elapsed/DAY_SECONDS)%1,light=.55+.45*Math.max(0,Math.sin(dayPhase*Math.PI*2+.6));
   sun.intensity=3.3*light;scene.fog.density=.016+(.008*(1-light));
-  reefTime.value=elapsed;surface.material.uniforms.uTime.value=elapsed;particles.position.x=Math.sin(elapsed*.05)*5;particles.position.z=Math.cos(elapsed*.04)*5;
+  reefTime.value=elapsed;surface.material.uniforms.uTime.value=elapsed;const drift=currentAt(player.pos.x,player.pos.y,player.pos.z,elapsed);particles.position.x=Math.sin(elapsed*.05)*5+drift.x*3;particles.position.z=Math.cos(elapsed*.04)*5+drift.z*3;
   messageTime=Math.max(0,messageTime-dt);
   if(frame++%8===0){
     const energy=Math.round(player.life.energy),hunger=100-energy;
