@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import './style.css';
+import { batchStaticWorld } from './static-batches.js';
 import { addReefDetail } from './reef-material.js';
 import { DAY_SECONDS, MAX_POPULATION, makeLife, growth, stage, feed, kill, tickLife, canBreed, reproduce, tickEgg } from './lifecycle.js';
 import { createFish, animateFish } from './fish.js';
@@ -25,6 +26,8 @@ const world=new THREE.Group();scene.add(world);
 for(let i=0;i<260;i++){let x=range(-150,150),z=range(-150,150),y=floorHeight(x,z),size=range(.5,3.4);const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(size,0),rockMat);rock.position.set(x,y+size*.22,z);rock.scale.set(range(.7,1.5),range(.35,.8),range(.6,1.3));rock.rotation.set(range(0,1),range(0,6),range(0,1));world.add(rock)}
 for(let i=0;i<450;i++){const x=range(-145,145),z=range(-145,145),y=floorHeight(x,z),height=range(.6,3.8),material=coralMats[Math.floor(rand()*coralMats.length)];const coral=new THREE.Group();coral.position.set(x,y,z);if(rand()<.55){const arms=Math.floor(range(4,9));for(let j=0;j<arms;j++){const a=j/arms*Math.PI*2+range(-.2,.2),end=new THREE.Vector3(Math.cos(a)*height*.32,height*range(.6,1.2),Math.sin(a)*height*.32);coral.add(cylinder(new THREE.Vector3(),end,.13*height,.035*height,material));if(rand()<.7)coral.add(cylinder(end,end.clone().add(new THREE.Vector3(Math.cos(a+.6)*.3,height*.28,Math.sin(a+.6)*.3)),.065*height,.012*height,material))}}else{const body=new THREE.Mesh(new THREE.IcosahedronGeometry(height*.45,1),material);body.position.y=height*.36;body.scale.set(1,.45,1);coral.add(body)}world.add(coral)}
 for(let i=0;i<175;i++){const x=range(-145,145),z=range(-145,145),y=floorHeight(x,z),h=range(3,12),group=new THREE.Group();group.position.set(x,y,z);const stem=cylinder(new THREE.Vector3(),new THREE.Vector3(0,h,0),.08,.025,kelpMat);group.add(stem);for(let j=0;j<7;j++){const level=(j+1)/8*h,angle=j*2.4;const blade=new THREE.Mesh(new THREE.SphereGeometry(1,5,5),leafMat);blade.position.set(Math.cos(angle)*.48,level,Math.sin(angle)*.48);blade.scale.set(.32,range(.8,1.8),.12);blade.rotation.z=Math.cos(angle)*.45;group.add(blade)}world.add(group)}
+const batchStats=batchStaticWorld(world);
+console.info('Static reef batches',batchStats);
 const shafts=new THREE.Group();scene.add(shafts);const shaftMat=new THREE.MeshBasicMaterial({color:0x92e9e5,transparent:true,opacity:.025,depthWrite:false,side:THREE.DoubleSide});for(let i=0;i<22;i++){const m=new THREE.Mesh(new THREE.CylinderGeometry(range(2,5),range(5,12),35,8,1,true),shaftMat);m.position.set(range(-120,120),-12,range(-120,120));shafts.add(m)}
 const particleCount=1300,pArr=new Float32Array(particleCount*3);for(let i=0;i<particleCount;i++){pArr[i*3]=range(-85,85);pArr[i*3+1]=range(-20,-1);pArr[i*3+2]=range(-85,85)}const pGeo=new THREE.BufferGeometry();pGeo.setAttribute('position',new THREE.BufferAttribute(pArr,3));const particles=new THREE.Points(pGeo,new THREE.PointsMaterial({color:0xa8eff3,size:.038,transparent:true,opacity:.36,depthWrite:false}));scene.add(particles);
 const player={mesh:createFish(0xffcb74,1),position:new THREE.Vector3(0,-8,0),heading:0,life:makeLife({age:.22,energy:90}),adultSize:1.05};
