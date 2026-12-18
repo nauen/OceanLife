@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 
 const bodyGeometryCache = new Map();
+const eyeGeometry = new THREE.SphereGeometry(.072, 10, 8);
 const finGeometry = new THREE.BufferGeometry();
 finGeometry.setAttribute('position', new THREE.Float32BufferAttribute([
   0, 0, 0, -.54, .38, .08, -.5, -.38, .08
@@ -26,7 +27,7 @@ function bodyGeometry(predator) {
   }
   for (let i = 0; i < rings; i++) for (let j = 0; j < sides; j++) {
     const a = i * (sides + 1) + j, b = a + sides + 1;
-    indices.push(a, b, a + 1, b, b + 1, a + 1);
+    indices.push(a, a + 1, b, b, a + 1, b + 1);
   }
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
@@ -60,7 +61,7 @@ export function createFish(color = 0x70cdd7, size = 1, predator = false) {
   caudal.position.z = predator ? 1.52 : 1.01;
   // Two lobes are anchored at the caudal peduncle.
   caudal.add(fin(finSkin, [.85, .95, 1], [0, 0, 0], [0, Math.PI / 2, 0]));
-  caudal.add(fin(finSkin, [.85, -.95, 1], [0, 0, 0], [0, Math.PI / 2, 0]));
+  // One triangular fin spans both upper and lower lobes.
   root.add(caudal);
 
   const dorsal = fin(finSkin, [.75, .85, 1], [0, .3, -.12], [0, -Math.PI / 2, Math.PI / 2]);
@@ -72,7 +73,7 @@ export function createFish(color = 0x70cdd7, size = 1, predator = false) {
     pivot.add(fin(finSkin, [.5, .52, 1], [0, 0, 0], [side * .35, 0, side * .25]));
     root.add(pivot);
     pectorals.push(pivot);
-    const eye = new THREE.Mesh(new THREE.SphereGeometry(.072, 10, 8), eyeMaterial);
+    const eye = new THREE.Mesh(eyeGeometry, eyeMaterial);
     eye.position.set(side * .29, .13, predator ? -1.14 : -.72);
     root.add(eye);
   }
