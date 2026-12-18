@@ -20,6 +20,7 @@ Open the URL printed by Vite. Requires a modern browser with WebGL2 support.
 - **Mouse drag**: orbit camera
 - **Mouse wheel**: zoom
 - **Space**: pause simulation
+- **E**: release an egg when near a compatible, mature, well-fed mate
 - **R**: restart
 
 ## Prototype features
@@ -28,12 +29,14 @@ Open the URL printed by Vite. Requires a modern browser with WebGL2 support.
 - Underwater fog, sunlight shafts, animated water surface, suspended particles.
 - Playable fish with energy, hunger, growth and aging.
 - Cohesion/alignment/separation schooling, predator avoidance, prey selection, plankton feeding and pursuit.
-- Day/night cycle and population replenishment.
+- Day/night cycle and an autonomous lifecycle: eggs, hatching, juvenile growth, mating, feeding, predation, starvation and old age.
+- The player starts as a juvenile; reproduction requires maturity, energy and a nearby compatible partner. After death, the ecosystem continues until restart.
+- Ecological time is compressed (60 seconds per simulated day); the generic species parameters are gameplay approximations, not measured biological lifespans. Population includes eggs and is capped at 145.
 - Deterministic world generation from a seed.
 
 ## Quality checks
 
-Run `npm test` for steering, predator and procedural fish regression tests. GitHub Actions runs tests and the Vite production build on every push and pull request. Rendering and visual quality still require browser playtesting.
+Run `npm test` for steering, predator, procedural fish and lifecycle regression tests. GitHub Actions runs tests and the Vite production build on every push and pull request. Rendering and visual quality still require browser playtesting.
 
 ## Roadmap
 
