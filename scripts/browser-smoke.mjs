@@ -11,7 +11,7 @@ try {
   const page=await browser.newPage({viewport:{width:1280,height:800}});
   const errors=[];
   page.on('pageerror',error=>errors.push(String(error)));
-  page.on('console',message=>{if(message.type()==='error')errors.push(message.text());});
+  page.on('console',message=>{if(message.type()==='error')errors.push(message.text());else if(message.text().startsWith('Static reef batches'))console.log(message.text());});
   // Serve the production build directly to Playwright without a network server.
   await page.route('http://ocean.test/**',async route=>{
     const pathname=new URL(route.request().url()).pathname;
