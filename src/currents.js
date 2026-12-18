@@ -7,7 +7,7 @@ export function currentAt(x, y, z, time = 0) {
   const b = z * 0.021 - time * 0.019;
   const c = x * 0.043 + z * 0.037 + time * 0.012;
   const u = attenuation * (0.32 + 0.24 * Math.cos(b) + 0.11 * Math.cos(c));
-  const w = attenuation * (-0.19 * Math.cos(a) - 0.13 * Math.cos(c));
+  const w = attenuation * (-0.19 * Math.cos(a) - (0.11 * 0.043 / 0.037) * Math.cos(c));
   // Gentle vertical motion, intentionally not a full 3D incompressible fluid solver.
   const v = 0.018 * Math.sin(x * 0.032 + time * 0.017) * Math.cos(z * 0.029) * attenuation;
   return { x: u, y: v, z: w };
