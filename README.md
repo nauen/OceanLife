@@ -1,0 +1,42 @@
+# EARTH: Ocean Life
+
+A procedural, browser-based marine-life simulation. Experience an ocean ecosystem from the perspective of a reef fish.
+
+## Run
+
+```bash
+npm install
+npm run dev
+```
+
+Open the URL printed by Vite. Requires a modern browser with WebGL2 support.
+
+## Controls
+
+- **W / S**: swim forward / backward
+- **A / D**: turn
+- **Arrow Up / Down**: dive / ascend
+- **Shift**: sprint
+- **Mouse drag**: orbit camera
+- **Mouse wheel**: zoom
+- **Space**: pause simulation
+- **R**: restart
+
+## Prototype features
+
+- Procedural reef terrain, corals, kelp, rocks, and fish meshes; no external art assets.
+- Underwater fog, sunlight shafts, animated water surface, suspended particles.
+- Playable fish with energy, hunger, growth and aging.
+- Autonomous fish schools, plankton, predators, grazing and pursuit.
+- Day/night cycle and population replenishment.
+- Deterministic world generation from a seed.
+
+## Roadmap
+
+1. Species-driven locomotion and perception, ecological food-web simulation.
+2. Streamed biomes and scalable world generation.
+3. Higher-fidelity physically based rendering, volumetrics and GPU instancing.
+4. Lifecycle, reproduction, migration and save/load.
+5. Profiling, automated playtests and biological validation.
+
+This is an early interactive prototype, not an AAA-quality finished game.
