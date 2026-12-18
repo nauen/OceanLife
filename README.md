@@ -24,12 +24,16 @@ Open the URL printed by Vite. Requires a modern browser with WebGL2 support.
 
 ## Prototype features
 
-- Procedural reef terrain, corals, kelp, rocks, and fish meshes; no external art assets.
+- Procedural reef terrain, corals, kelp, rocks, and articulated fish anatomy (tapered bodies, paired fins, tails); no external art assets.
 - Underwater fog, sunlight shafts, animated water surface, suspended particles.
 - Playable fish with energy, hunger, growth and aging.
-- Autonomous fish schools, plankton, predators, grazing and pursuit.
+- Cohesion/alignment/separation schooling, predator avoidance, prey selection, plankton feeding and pursuit.
 - Day/night cycle and population replenishment.
 - Deterministic world generation from a seed.
+
+## Quality checks
+
+Run `npm test` for steering, predator and procedural fish regression tests. GitHub Actions runs tests and the Vite production build on every push and pull request. Rendering and visual quality still require browser playtesting.
 
 ## Roadmap
 
