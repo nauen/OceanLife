@@ -47,3 +47,8 @@ Run `npm test` for steering, predator, procedural fish and lifecycle regression 
 5. Profiling, automated playtests and biological validation.
 
 This is an early interactive prototype, not an AAA-quality finished game.
+
+## Browser smoke test
+
+After installing dependencies, run `npx playwright install chromium` and `npm run test:browser`.
+The test loads the production build, enters the reef, checks dive controls and mating feedback, waits for an autonomous hatch, and captures screenshots under `artifacts/`. It also records approximate frame rate in the headless software renderer and fails on browser errors. GitHub Actions uploads the screenshots as a workflow artifact.
