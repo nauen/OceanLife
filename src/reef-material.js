@@ -17,8 +17,8 @@ export function addReefDetail(material, time, sand=false) {
         float grain = fract(sin(dot(floor(vReefWorld*26.0),vec3(12.9898,78.233,37.719)))*43758.5453);
         float mottling = sin(p.x*.33 + sin(p.y*.29)*2.1)*sin(p.y*.47);
         float ripple = sin(p.y*2.7 + p.x*.7+sin(p.x*.48)*1.6);
-        diffuseColor.rgb *= (0.82 + 0.18*grain + 0.12*mottling + ${sand?'0.10*ripple':'0.02*ripple'});
-        diffuseColor.rgb *= 1.0 + cell*depthFade*1.5;
+        diffuseColor.rgb *= (0.91 + 0.09*grain + 0.10*mottling + ${sand?'0.10*ripple':'0.02*ripple'});
+        diffuseColor.rgb *= 1.0 + cell*depthFade*0.68;
       `);
   };
   material.customProgramCacheKey = () => 'earth-reef-detail-'+(sand?'sand':'solid');
